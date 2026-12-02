@@ -1,19 +1,16 @@
-
 <?php
-
 session_start();
 require_once "config.php";
 
 $error = "";
-$success = "";
 
-if (isset($_POST['submit'])) {
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["submit"])) {
 
-    $name = trim($_POST['name'] ?? '');
-    $username = trim($_POST['username'] ?? '');
-    $skills = trim($_POST['skills'] ?? '');
-    $password = $_POST['password'] ?? '';
-    $confirm_password = $_POST['confirm_password'] ?? '';
+    $name = trim($_POST["name"] ?? "");
+    $username = trim($_POST["username"] ?? "");
+    $skills = trim($_POST["skills"] ?? "");
+    $password = $_POST["password"] ?? "";
+    $confirm_password = $_POST["confirm_password"] ?? "";
 
     if (
         empty($name) ||
@@ -31,7 +28,7 @@ if (isset($_POST['submit'])) {
 
         $sql = "SELECT id FROM users WHERE username = :username LIMIT 1";
         $checkUser = $conn->prepare($sql);
-        $checkUser->bindParam(':username', $username);
+        $checkUser->bindParam(":username", $username);
         $checkUser->execute();
 
         if ($checkUser->fetch(PDO::FETCH_ASSOC)) {
@@ -47,25 +44,20 @@ if (isset($_POST['submit'])) {
 
             $insertUser = $conn->prepare($sql);
 
-            $insertUser->bindParam(':name', $name);
-            $insertUser->bindParam(':username', $username);
-            $insertUser->bindParam(':skills', $skills);
-            $insertUser->bindParam(':password', $hashed_password);
+            $insertUser->bindParam(":name", $name);
+            $insertUser->bindParam(":username", $username);
+            $insertUser->bindParam(":skills", $skills);
+            $insertUser->bindParam(":password", $hashed_password);
 
             if ($insertUser->execute()) {
-
                 header("Location: login.php");
                 exit();
-
             } else {
-
                 $error = "Registration failed. Please try again.";
-
             }
         }
     }
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -82,7 +74,6 @@ if (isset($_POST['submit'])) {
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -192,8 +183,9 @@ if (isset($_POST['submit'])) {
             border-radius: 50%;
             right: -130px;
             top: 100px;
-            box-shadow: 0 0 0 35px rgba(99, 133, 255, 0.04),
-                        0 0 0 70px rgba(99, 133, 255, 0.03);
+            box-shadow:
+                0 0 0 35px rgba(99, 133, 255, 0.04),
+                0 0 0 70px rgba(99, 133, 255, 0.03);
         }
 
         .left-content {
@@ -400,7 +392,6 @@ if (isset($_POST['submit'])) {
         }
 
         @media (max-width: 850px) {
-
             .register-wrapper {
                 max-width: 550px;
                 grid-template-columns: 1fr;
@@ -428,7 +419,6 @@ if (isset($_POST['submit'])) {
         }
 
         @media (max-width: 480px) {
-
             .navbar {
                 padding: 20px;
             }
@@ -449,7 +439,6 @@ if (isset($_POST['submit'])) {
                 font-size: 21px;
             }
         }
-
     </style>
 </head>
 
@@ -460,11 +449,11 @@ if (isset($_POST['submit'])) {
 
     <nav class="navbar d-flex justify-content-between align-items-center">
 
-        <a href="main.html" class="brand">
+        <a href="main.php" class="brand">
             SKILL<span>SWAP</span>
         </a>
 
-        <a href="main.html" class="navbar-link">
+        <a href="main.php" class="navbar-link">
             Back to Home
         </a>
 
@@ -548,7 +537,7 @@ if (isset($_POST['submit'])) {
                             name="name"
                             class="form-control"
                             placeholder="Enter your full name"
-                            value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($_POST["name"] ?? ""); ?>"
                             required
                         >
 
@@ -563,7 +552,7 @@ if (isset($_POST['submit'])) {
                             name="username"
                             class="form-control"
                             placeholder="Choose a username"
-                            value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($_POST["username"] ?? ""); ?>"
                             required
                         >
 
@@ -578,7 +567,7 @@ if (isset($_POST['submit'])) {
                             name="skills"
                             class="form-control"
                             placeholder="e.g. HTML, Design, Photography"
-                            value="<?php echo htmlspecialchars($_POST['skills'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($_POST["skills"] ?? ""); ?>"
                             required
                         >
 
@@ -660,7 +649,6 @@ if (isset($_POST['submit'])) {
     </main>
 
     <script>
-
         function togglePassword(inputId, button) {
 
             const input = document.getElementById(inputId);
@@ -674,7 +662,6 @@ if (isset($_POST['submit'])) {
             }
 
         }
-
     </script>
 
 </body>

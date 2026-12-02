@@ -233,7 +233,7 @@
             <a href="register.php">Sign Up</a>
         </p>
 
-        <a href="main.html" class="back-home">← Back to Home</a>
+        <a href="main.php" class="back-home">← Back to Home</a>
 
     </main>
 

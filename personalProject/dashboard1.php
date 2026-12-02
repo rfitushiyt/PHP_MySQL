@@ -1,3 +1,13 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+$username = $_SESSION['username'];
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -336,8 +346,8 @@
 
         <div class="collapse navbar-collapse" id="navbarContent">
           <ul class="navbar-nav mx-auto">
-    <li class="nav-item"><a class="nav-link" href="main.html">Home</a></li>
-    <li class="nav-item"><a class="nav-link active" href="dashboard.html">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="main.php">Home</a></li>
+    <li class="nav-item"><a class="nav-link active" href="dashboard1.php">Dashboard</a></li>
     <li class="nav-item"><a class="nav-link" href="find-skills.html">Find Skills</a></li>
     <li class="nav-item"><a class="nav-link" href="matches.html">My Matches</a></li>
     <li class="nav-item"><a class="nav-link" href="messages.html">Messages</a></li>
@@ -354,7 +364,7 @@
 
         <div class="row align-items-center mb-5">
             <div class="col-lg-8 welcome">
-                <h1>Welcome back, <span>Alex!</span></h1>
+                <h1>Welcome back, <span><?php echo htmlspecialchars($username); ?>!</span></h1>
                 <p class="mt-2">Ready to share your knowledge and learn something new today?</p>
             </div>
 

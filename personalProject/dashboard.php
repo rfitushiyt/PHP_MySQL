@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -11,7 +10,7 @@ if (!isset($_SESSION['id']) || !isset($_SESSION['username'])) {
 }
 
 if (!isset($_SESSION['is_admin']) || (int)$_SESSION['is_admin'] !== 1) {
-    header("Location: dashboard.html");
+    header("Location: dashboard1.php");
     exit();
 }
 
@@ -355,7 +354,7 @@ foreach ($users_data as $user) {
 
     <nav class="navbar d-flex justify-content-between">
 
-        <a class="navbar-brand" href="main.html">
+        <a class="navbar-brand" href="main.php">
             SKILL<span>SWAP</span>
         </a>
 
@@ -385,7 +384,7 @@ foreach ($users_data as $user) {
                     ◈ Dashboard
                 </a>
 
-                <a href="main.html">
+                <a href="main.php">
                     ◈ Main Website
                 </a>
 
@@ -401,7 +400,7 @@ foreach ($users_data as $user) {
                     ◈ How It Works
                 </a>
 
-                <a href="dashboard.html">
+                <a href="dashboard1.php">
                     ◈ User Dashboard
                 </a>
 
