@@ -388,11 +388,11 @@ foreach ($users_data as $user) {
                     ◈ Main Website
                 </a>
 
-                <a href="about.html">
+                <a href="about.php">
                     ◈ About SkillSwap
                 </a>
 
-                <a href="features.html">
+                <a href="features.php">
                     ◈ Platform Features
                 </a>
 

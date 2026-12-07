@@ -3,35 +3,35 @@ session_start();
 
 $isLoggedIn = isset($_SESSION['id']);
 $username = $isLoggedIn ? $_SESSION['username'] : "";
+$isAdmin = $isLoggedIn && isset($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1;
+$initial = $isLoggedIn ? strtoupper(mb_substr($username, 0, 1, "UTF-8")) : "";
 
-$initial = $isLoggedIn
-    ? strtoupper(mb_substr($username, 0, 1, "UTF-8"))
-    : "";
+$mainLink = $isLoggedIn ? "features.php" : "register.php";
+$mainText = $isLoggedIn ? "Explore Skills" : "Get Started";
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SkillSwap | Exchange Skills</title>
+    <title>SkillSwap | Exchange Skills, Grow Together</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700,800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg: #080D20;
-            --secondary: #0B1F3B;
-            --card: #111C38;
-            --blue: #3457D5;
-            --electric: #6385FF;
-            --purple: #7856FF;
+            --background: #080D20;
+            --surface: #101A35;
+            --surface-light: #152344;
+            --blue: #4569F5;
+            --blue-light: #7290FF;
+            --purple: #8058FF;
             --white: #FFFFFF;
-            --muted: #A5B1D0;
+            --muted: #A8B4D2;
+            --border: rgba(139, 160, 255, 0.14);
         }
 
         * {
@@ -40,329 +40,456 @@ $initial = $isLoggedIn
             box-sizing: border-box;
         }
 
-        body {
-            background: var(--bg);
-            color: var(--white);
-            font-family: 'Poppins', sans-serif;
-            overflow-x: hidden;
-        }
-
         html {
             scroll-behavior: smooth;
         }
 
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--background);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+        }
+
         .navbar {
-            background: rgba(8, 13, 32, 0.95);
-            padding: 18px 0;
-            border-bottom: 1px solid rgba(99, 133, 255, 0.15);
+            padding: 19px 0;
+            background: rgba(8, 13, 32, 0.88);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
 
         .navbar-brand {
-            font-family: 'Orbitron', sans-serif;
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
             font-weight: 800;
-            font-size: 23px;
-            color: white;
-            letter-spacing: 2px;
+            letter-spacing: -1px;
+            color: white !important;
         }
 
-        .navbar-brand span {
-            color: var(--electric);
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            margin-right: 8px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            box-shadow: 0 5px 22px rgba(89, 102, 255, 0.35);
         }
 
-        .nav-link {
-            color: var(--muted);
-            margin: 0 10px;
+        .navbar-nav {
+            gap: 8px;
+        }
+
+        .navbar-nav .nav-link {
+            color: #B9C3DE !important;
             font-size: 14px;
-            transition: 0.3s;
-        }
-
-        .nav-link:hover {
-            color: var(--electric);
-        }
-
-        .nav-profile-area {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .profile-dropdown {
-            position: relative;
-        }
-
-        .profile-button {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 2px solid var(--electric);
-            background: linear-gradient(135deg, var(--blue), var(--purple));
-            color: white;
-            font-family: 'Poppins', sans-serif;
-            font-size: 17px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 0 20px #6385FF40;
-            transition: 0.3s;
-        }
-
-        .profile-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 25px #6385FF80;
-        }
-
-        .profile-menu {
-            position: absolute;
-            top: 58px;
-            right: 0;
-            width: 235px;
-            padding: 12px;
-            background: #111C38;
-            border: 1px solid #6385FF50;
-            border-radius: 14px;
-            box-shadow: 0 18px 45px #00000070;
-            display: none;
-            z-index: 2000;
-        }
-
-        .profile-dropdown:hover .profile-menu,
-        .profile-dropdown:focus-within .profile-menu {
-            display: block;
-        }
-
-        .profile-info {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 8px 5px 13px;
-        }
-
-        .profile-menu-initial {
-            width: 40px;
-            height: 40px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, var(--blue), var(--purple));
-            color: white;
-            font-weight: 700;
-        }
-
-        .profile-info strong {
-            display: block;
-            color: white;
-            font-size: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .profile-info small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 3px;
-        }
-
-        .profile-divider {
-            height: 1px;
-            background: #26365B;
-            margin: 5px 0 8px;
-        }
-
-        .profile-menu a {
-            display: block;
-            padding: 10px;
-            border-radius: 8px;
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 12px;
-            transition: 0.2s;
-        }
-
-        .profile-menu a:hover {
-            background: #3457D530;
-            color: white;
-        }
-
-        .profile-menu a.logout-link {
-            color: #FF8997;
-        }
-
-        .nav-auth-link {
-            color: var(--muted);
-            text-decoration: none;
-            border: 1px solid var(--electric);
-            padding: 10px 20px;
-            border-radius: 9px;
-            transition: 0.3s;
-        }
-
-        .nav-auth-link:hover {
-            color: white;
-            background: var(--blue);
-        }
-
-        .btn-main {
-            background: linear-gradient(135deg, var(--blue), var(--purple));
-            color: white;
-            border: none;
-            padding: 11px 25px;
-            border-radius: 9px;
             font-weight: 600;
-            transition: 0.3s;
+            padding: 10px 13px !important;
+            transition: .3s;
         }
 
-        .btn-main:hover {
-            color: white;
-            transform: translateY(-3px);
-            box-shadow: 0 0 22px #6385FF70;
+        .navbar-nav .nav-link:hover {
+            color: white !important;
         }
 
-        .btn-outline-custom {
-            border: 1px solid var(--electric);
-            color: white;
-            padding: 11px 25px;
-            border-radius: 9px;
-            transition: 0.3s;
+        .nav-button {
+            background: linear-gradient(110deg, var(--blue), var(--purple));
+            color: white !important;
+            border-radius: 10px;
+            padding: 11px 21px !important;
+            box-shadow: 0 5px 20px rgba(82, 91, 255, .25);
+            transition: .3s;
         }
 
-        .btn-outline-custom:hover {
-            background: var(--blue);
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(82, 91, 255, .4);
+        }
+
+        .profile-toggle {
+            display: flex;
+            align-items: center;
+            gap: 9px;
             color: white;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 5px 13px 5px 6px;
+            font-weight: 600;
+        }
+
+        .profile-circle {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            font-weight: 800;
+        }
+
+        .dropdown-menu {
+            background: #121D3A;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 9px;
+            margin-top: 12px !important;
+            box-shadow: 0 15px 40px rgba(0,0,0,.3);
+        }
+
+        .dropdown-item {
+            color: #DCE4FF;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #202F58;
+            color: white;
+        }
+
+        .dropdown-divider {
+            border-color: var(--border);
+        }
+
+        .navbar-toggler {
+            border-color: var(--border);
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(1);
         }
 
         .hero {
-            min-height: 90vh;
+            position: relative;
+            min-height: 690px;
             display: flex;
             align-items: center;
-            position: relative;
+            overflow: hidden;
+            padding: 110px 0 100px;
             background:
-                radial-gradient(circle at 80% 40%, #3457D530, transparent 35%),
-                radial-gradient(circle at 10% 80%, #7856FF20, transparent 30%);
+                radial-gradient(ellipse at 15% 35%, rgba(53, 83, 210, .20), transparent 40%),
+                radial-gradient(ellipse at 85% 65%, rgba(119, 71, 225, .17), transparent 40%),
+                var(--background);
         }
 
-        .hero-label {
-            display: inline-block;
-            background: #3457D525;
-            border: 1px solid #6385FF55;
-            color: var(--electric);
-            padding: 8px 17px;
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            border: 1px solid rgba(114, 144, 255, .09);
+            top: -230px;
+            right: -100px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #AFC0FF;
+            background: rgba(75, 103, 225, .12);
+            border: 1px solid rgba(112, 139, 255, .24);
+            padding: 9px 15px;
             border-radius: 30px;
             font-size: 12px;
+            font-weight: 700;
             letter-spacing: 1px;
+            text-transform: uppercase;
             margin-bottom: 25px;
         }
 
-        .hero h1 {
-            font-size: clamp(42px, 6vw, 75px);
-            font-weight: 800;
-            line-height: 1.15;
+        .eyebrow span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #8C9FFF;
+            box-shadow: 0 0 12px #8C9FFF;
         }
 
-        .hero h1 span {
-            background: linear-gradient(90deg, #6385FF, #A18AFF);
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(43px, 5.2vw, 69px);
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -3px;
+            margin-bottom: 25px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(100deg, #7295FF, #A17BFF, #C09AFF);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .hero p {
+        .hero-description {
             color: var(--muted);
-            font-size: 16px;
+            font-size: 17px;
             line-height: 1.9;
-            max-width: 540px;
-            margin: 25px 0 30px;
+            max-width: 510px;
+            margin-bottom: 34px;
         }
 
-        .hero-visual {
-            background: linear-gradient(145deg, #14264B, #10162F);
-            border: 1px solid #6385FF40;
-            border-radius: 25px;
-            padding: 35px;
-            box-shadow: 0 0 60px #3457D525;
-        }
-
-        .match-card {
-            background: #1B2948;
-            padding: 20px;
-            border-radius: 14px;
-            margin-top: 15px;
-            border: 1px solid #3457D550;
-        }
-
-        .match-icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, var(--blue), var(--purple));
-            display: flex;
+        .primary-btn {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            font-size: 22px;
+            gap: 12px;
+            background: linear-gradient(110deg, #4569F5, #8058FF);
+            color: white;
+            font-weight: 700;
+            padding: 16px 25px;
+            border-radius: 11px;
+            transition: .3s;
+            box-shadow: 0 8px 28px rgba(77, 91, 245, .3);
         }
 
-        .match-card p {
-            margin: 0;
-            font-size: 12px;
+        .primary-btn:hover {
+            color: white;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(77, 91, 245, .45);
         }
 
-        .stats {
-            padding: 45px 0;
-            background: #0B1530;
-            border-top: 1px solid #26365B;
-            border-bottom: 1px solid #26365B;
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 600;
+            padding: 15px 20px;
+            transition: .3s;
         }
 
-        .stat-number {
-            font-size: 32px;
+        .secondary-btn:hover {
+            color: #9DABFF;
+        }
+
+        .hero-image-wrap {
+            position: relative;
+            padding: 15px;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 440px;
+            object-fit: cover;
+            border-radius: 25px;
+            filter: saturate(.82) contrast(1.05);
+            box-shadow: 0 25px 70px rgba(0,0,0,.4);
+        }
+
+        .image-overlay {
+            position: absolute;
+            inset: 15px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, rgba(39, 75, 205, .28), rgba(110, 58, 190, .35));
+            pointer-events: none;
+        }
+
+        .image-border {
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(151, 166, 255, .25);
+            border-radius: 29px;
+            transform: rotate(3deg);
+            z-index: -1;
+        }
+
+        .floating-card {
+            position: absolute;
+            left: -25px;
+            bottom: 45px;
+            background: rgba(17, 29, 59, .94);
+            border: 1px solid rgba(141, 161, 255, .2);
+            backdrop-filter: blur(15px);
+            padding: 17px 20px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.3);
+        }
+
+        .floating-card i {
+            color: #91A6FF;
+            margin-right: 8px;
+        }
+
+        .floating-card strong {
+            font-size: 14px;
+        }
+
+        .floating-card small {
+            display: block;
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 11px;
+        }
+
+        .stats-section {
+            padding: 30px 0;
+            background: #0D1630;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 14px;
+        }
+
+        .stat-item h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 30px;
             font-weight: 800;
-            color: var(--electric);
+            margin-bottom: 5px;
+            background: linear-gradient(100deg, #8DA7FF, #B08AFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .stat-label {
+        .stat-item p {
             color: var(--muted);
             font-size: 13px;
+            margin: 0;
         }
 
-        .section-padding {
-            padding: 100px 0;
+        .section {
+            padding: 110px 0;
         }
 
-        .section-subtitle {
-            color: var(--electric);
+        .section-label {
+            color: #8FA5FF;
             font-size: 12px;
-            letter-spacing: 3px;
-            font-weight: 600;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
         }
 
         .section-title {
-            font-size: clamp(30px, 4vw, 45px);
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(32px, 4vw, 46px);
             font-weight: 800;
-            margin: 15px 0;
+            letter-spacing: -1.7px;
+            line-height: 1.2;
+            margin-bottom: 20px;
         }
 
         .section-description {
             color: var(--muted);
-            max-width: 600px;
-            margin: auto;
-            line-height: 1.8;
+            line-height: 1.9;
+            font-size: 15px;
+        }
+
+        .about-image-wrap {
+            position: relative;
+            padding: 12px;
+        }
+
+        .about-image {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            border-radius: 22px;
+            filter: saturate(.8) contrast(1.05);
+        }
+
+        .about-image-overlay {
+            position: absolute;
+            inset: 12px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(42, 73, 190, .22), rgba(119, 68, 200, .3));
+            pointer-events: none;
+        }
+
+        .about-image-wrap::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(125, 148, 255, .23);
+            border-radius: 25px;
+            transform: rotate(-3deg);
+            z-index: -1;
+        }
+
+        .about-points {
+            margin-top: 28px;
+        }
+
+        .about-point {
+            display: flex;
+            gap: 13px;
+            margin-bottom: 18px;
+            color: #DCE4FF;
+            font-size: 14px;
+            align-items: center;
+        }
+
+        .about-point i {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            color: #A7B6FF;
+            background: rgba(87, 111, 245, .16);
+        }
+
+        .features-section {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(72, 77, 180, .13), transparent 55%),
+                #0B132A;
+            border-top: 1px solid rgba(255,255,255,.04);
+            border-bottom: 1px solid rgba(255,255,255,.04);
         }
 
         .feature-card {
             height: 100%;
-            background: var(--card);
-            border: 1px solid #26365B;
-            border-radius: 17px;
-            padding: 30px;
-            transition: 0.3s;
+            padding: 32px 27px;
+            background: linear-gradient(145deg, #14203F, #101A34);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            transition: .35s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: "";
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            right: -75px;
+            bottom: -75px;
+            border-radius: 50%;
+            background: rgba(92, 105, 255, .13);
+            transition: .35s;
         }
 
         .feature-card:hover {
             transform: translateY(-8px);
-            border-color: var(--electric);
-            box-shadow: 0 0 25px #3457D530;
+            border-color: rgba(124, 145, 255, .48);
+            box-shadow: 0 18px 40px rgba(0,0,0,.2);
+        }
+
+        .feature-card:hover::after {
+            transform: scale(1.6);
         }
 
         .feature-icon {
@@ -371,37 +498,58 @@ $initial = $isLoggedIn
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #3457D530;
-            border-radius: 14px;
-            font-size: 25px;
-            margin-bottom: 22px;
+            border-radius: 15px;
+            font-size: 21px;
+            color: #B4C2FF;
+            background: linear-gradient(135deg, rgba(65, 103, 245, .24), rgba(129, 83, 255, .22));
+            border: 1px solid rgba(134, 151, 255, .17);
+            margin-bottom: 25px;
         }
 
-        .feature-card h5 {
-            font-weight: 700;
-            margin-bottom: 12px;
+        .feature-card h4 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 13px;
         }
 
         .feature-card p {
             color: var(--muted);
             font-size: 13px;
-            line-height: 1.8;
+            line-height: 1.9;
+            margin: 0;
+        }
+
+        .steps-section {
+            position: relative;
         }
 
         .step-card {
-            background: #111C38;
-            border: 1px solid #26365B;
-            padding: 30px;
-            border-radius: 15px;
-            height: 100%;
+            position: relative;
+            text-align: center;
+            padding: 25px 18px;
         }
 
         .step-number {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 35px;
+            width: 62px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 23px;
+            border-radius: 19px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            font-family: 'Manrope', sans-serif;
             font-weight: 800;
-            color: var(--electric);
-            margin-bottom: 20px;
+            font-size: 20px;
+            box-shadow: 0 9px 25px rgba(82, 91, 245, .28);
+        }
+
+        .step-card h4 {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 17px;
+            margin-bottom: 12px;
         }
 
         .step-card p {
@@ -410,54 +558,243 @@ $initial = $isLoggedIn
             line-height: 1.8;
         }
 
+        .step-line {
+            position: absolute;
+            top: 55px;
+            left: 72%;
+            width: 56%;
+            height: 1px;
+            background: linear-gradient(90deg, #536FEA, rgba(128, 88, 255, .1));
+        }
+
+        .cta-section {
+            padding: 40px 0 110px;
+        }
+
         .cta-box {
-            background: linear-gradient(120deg, #172D62, #30205E);
-            border: 1px solid #6385FF55;
+            position: relative;
+            overflow: hidden;
+            padding: 75px 55px;
             border-radius: 25px;
-            padding: 65px 25px;
-            text-align: center;
+            background:
+                linear-gradient(105deg, rgba(18, 39, 100, .97), rgba(62, 43, 137, .92)),
+                url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1500&q=85') center/cover;
+            border: 1px solid rgba(157, 169, 255, .24);
+            box-shadow: 0 25px 65px rgba(0,0,0,.24);
+        }
+
+        .cta-box::before {
+            content: "";
+            position: absolute;
+            width: 330px;
+            height: 330px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -80px;
+            top: -150px;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-box h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(30px, 4vw, 43px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
         }
 
         .cta-box p {
-            color: #C1CBE8;
-            margin: 20px auto 25px;
-            max-width: 550px;
+            color: #D1D9FF;
+            line-height: 1.8;
+            max-width: 570px;
+            margin-bottom: 28px;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 25px;
+            background: white;
+            color: #263B9C;
+            border-radius: 10px;
+            font-weight: 800;
+            transition: .3s;
+        }
+
+        .cta-btn:hover {
+            background: #E6E9FF;
+            color: #263B9C;
+            transform: translateY(-3px);
         }
 
         footer {
             background: #060A17;
-            border-top: 1px solid #26365B;
-            padding: 35px 0;
+            border-top: 1px solid var(--border);
+            padding: 65px 0 25px;
         }
 
-        footer p {
-            color: var(--muted);
+        .footer-brand {
+            font-family: 'Manrope', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 17px;
+        }
+
+        .footer-description {
+            color: #8794B5;
             font-size: 13px;
-            margin: 0;
+            line-height: 1.9;
+            max-width: 330px;
         }
 
-        footer a {
-            color: var(--muted);
-            text-decoration: none;
+        .footer-heading {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 21px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 13px;
+        }
+
+        .footer-links a {
+            color: #8996B6;
             font-size: 13px;
-            margin-left: 20px;
+            transition: .3s;
         }
 
-        footer a:hover {
-            color: var(--electric);
+        .footer-links a:hover {
+            color: #A6B6FF;
+            padding-left: 4px;
         }
 
-        @media(max-width: 768px) {
-            .hero {
-                padding: 90px 0 60px;
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,.07);
+            margin-top: 45px;
+            padding-top: 23px;
+            color: #74809F;
+            font-size: 12px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-links a {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #121D37;
+            border: 1px solid var(--border);
+            color: #A9B7E7;
+            transition: .3s;
+        }
+
+        .social-links a:hover {
+            background: #344FBB;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 991px) {
+            .navbar-nav {
+                padding-top: 15px;
+                gap: 2px;
             }
 
-            .hero-visual {
+            .navbar-nav .nav-link {
+                padding: 10px 5px !important;
+            }
+
+            .hero {
+                padding: 90px 0 75px;
+            }
+
+            .hero-image-wrap {
                 margin-top: 45px;
             }
 
-            .section-padding {
+            .hero-image {
+                height: 380px;
+            }
+
+            .step-line {
+                display: none;
+            }
+
+            .section {
+                padding: 80px 0;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .hero h1 {
+                letter-spacing: -2px;
+            }
+
+            .hero-description {
+                font-size: 15px;
+            }
+
+            .hero-image {
+                height: 300px;
+            }
+
+            .floating-card {
+                left: 0;
+                bottom: 25px;
+            }
+
+            .section {
                 padding: 70px 0;
+            }
+
+            .about-image {
+                height: 310px;
+            }
+
+            .cta-box {
+                padding: 50px 27px;
+            }
+
+            .stat-item h3 {
+                font-size: 25px;
+            }
+
+            .footer-column {
+                margin-bottom: 30px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .hero h1 {
+                font-size: 39px;
+            }
+
+            .hero-actions {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-image {
+                height: 250px;
             }
         }
     </style>
@@ -465,503 +802,464 @@ $initial = $isLoggedIn
 
 <body>
 
-    <nav class="navbar navbar-expand-lg fixed-top">
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="main.php">
+            <span class="brand-icon"><i class="fa-solid fa-arrows-rotate"></i></span>SkillSwap
+        </a>
 
-        <div class="container">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <a class="navbar-brand" href="#">
-                SKILL<span>SWAP</span>
-            </a>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="main.php">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="about.php">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="features.php">Features</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="howItWorks.html">How It Works</a>
+                </li>
 
-            <button class="navbar-toggler bg-light"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav">
+                <?php if ($isLoggedIn): ?>
 
-                <span class="navbar-toggler-icon"></span>
-
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mx-auto">
-                <li class="nav-item"><a class="nav-link" href="main.php">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
-                <li class="nav-item"><a class="nav-link" href="features.html">Features</a></li>
-                <li class="nav-item"><a class="nav-link" href="howItWorks.html">How It Works</a></li>
-                <li class="nav-item"><a class="nav-link" href="dashboard1.php">My Dashboard</a></li>
-                </ul>
-
-                <div class="nav-profile-area">
-
-                    <?php if ($isLoggedIn): ?>
-
-                        <div class="profile-dropdown">
-
-                            <button class="profile-button" type="button" aria-label="Open profile menu">
-                                <?php echo htmlspecialchars($initial, ENT_QUOTES, 'UTF-8'); ?>
-                            </button>
-
-                            <div class="profile-menu">
-
-                                <div class="profile-info">
-                                    <span class="profile-menu-initial">
-                                        <?php echo htmlspecialchars($initial, ENT_QUOTES, 'UTF-8'); ?>
-                                    </span>
-
-                                    <div>
-                                        <strong><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></strong>
-                                        <small>SkillSwap Member</small>
-                                    </div>
-                                </div>
-
-                                <div class="profile-divider"></div>
-
-                                <a href="profile.php">My Profile</a>
-                                <a href="my-skills.html">My Skills</a>
-                                <a href="logout.php" class="logout-link">Log Out</a>
-
-                            </div>
-
-                        </div>
-
-                    <?php else: ?>
-
-                        <a href="login.php" class="nav-auth-link">Sign In</a>
-                        <a href="register.php" class="btn btn-main">Get Started</a>
-
+                    <?php if ($isAdmin): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="dashboard.php">Dashboard</a>
+                        </li>
                     <?php endif; ?>
 
-                </div>
+                    <li class="nav-item dropdown ms-lg-2">
+                        <button class="profile-toggle dropdown-toggle" data-bs-toggle="dropdown">
+                            <span class="profile-circle"><?php echo htmlspecialchars($initial); ?></span>
+                            <span><?php echo htmlspecialchars($username); ?></span>
+                        </button>
 
-            </div>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="dashboard1.php">
+                                    <i class="fa-regular fa-user me-2"></i>My Profile
+                                </a>
+                            </li>
+                            <?php if ($isAdmin): ?>
+                                <li>
+                                    <a class="dropdown-item" href="dashboard.php">
+                                        <i class="fa-solid fa-gauge-high me-2"></i>Admin Dashboard
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="logout.php">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Log Out
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
 
+                <?php else: ?>
+
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link" href="login.php">Log In</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-button" href="register.php">Join SkillSwap</a>
+                    </li>
+
+                <?php endif; ?>
+            </ul>
         </div>
+    </div>
+</nav>
 
-    </nav>
-
-    <section class="hero">
-
-        <div class="container">
-
-            <div class="row align-items-center">
-
-                <div class="col-lg-6">
-
-                    <div class="hero-label">
-                        ✦ LEARN • SHARE • GROW
-                    </div>
-
-                    <h1>
-                        Your Skills Are
-                        <span>Worth Sharing.</span>
-                    </h1>
-
-                    <p>
-                        Discover a smarter way to learn. Exchange your
-                        knowledge with people around the world and develop
-                        new skills without spending money.
-                    </p>
-
-                    <div class="d-flex flex-wrap gap-3">
-
-                        <a href="<?php echo $isLoggedIn ? 'features.html' : 'register.php'; ?>" class="btn btn-main">
-                            <?php echo $isLoggedIn ? 'Explore Skills →' : 'Start Swapping →'; ?>
-                        </a>
-
-                        <a href="#about" class="btn btn-outline-custom">
-                            Explore More
-                        </a>
-
-                    </div>
-
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <div class="eyebrow">
+                    <span></span>
+                    Learn. Share. Grow.
                 </div>
 
-                <div class="col-lg-6">
+                <h1>
+                    Your Skills Have
+                    <span class="gradient-text">More Value</span>
+                    Than You Think.
+                </h1>
 
-                    <div class="hero-visual">
+                <p class="hero-description">
+                    Share what you know, discover what others can teach you,
+                    and build meaningful connections through the power of
+                    skill exchange. No money. Just knowledge.
+                </p>
 
-                        <div class="d-flex justify-content-between align-items-center">
-
-                            <div>
-                                <small class="text-info">SMART MATCHING</small>
-                                <h4 class="fw-bold mt-2">Your Perfect Match</h4>
-                            </div>
-
-                            <span class="badge bg-success">98% Match</span>
-
-                        </div>
-
-                        <div class="match-card">
-
-                            <div class="d-flex align-items-center gap-3">
-
-                                <div class="match-icon">💻</div>
-
-                                <div>
-                                    <h6 class="fw-bold mb-1">PHP Development</h6>
-                                    <p>Learn this skill</p>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="text-center my-3">
-
-                            <span class="text-info fs-3">⇅</span>
-
-                            <p class="text-info small mb-0">
-                                SKILL EXCHANGE
-                            </p>
-
-                        </div>
-
-                        <div class="match-card">
-
-                            <div class="d-flex align-items-center gap-3">
-
-                                <div class="match-icon">🎨</div>
-
-                                <div>
-                                    <h6 class="fw-bold mb-1">Photoshop</h6>
-                                    <p>Teach this skill</p>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="text-center mt-4">
-
-                            <span class="text-info small">
-                                ✦ Two people. Two skills. One perfect match.
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="stats">
-
-        <div class="container">
-
-            <div class="row text-center g-4">
-
-                <div class="col-6 col-lg-3">
-                    <div class="stat-number">2,450+</div>
-                    <div class="stat-label">Active Learners</div>
-                </div>
-
-                <div class="col-6 col-lg-3">
-                    <div class="stat-number">850+</div>
-                    <div class="stat-label">Available Skills</div>
-                </div>
-
-                <div class="col-6 col-lg-3">
-                    <div class="stat-number">1,200+</div>
-                    <div class="stat-label">Skill Exchanges</div>
-                </div>
-
-                <div class="col-6 col-lg-3">
-                    <div class="stat-number">4.9/5</div>
-                    <div class="stat-label">Average Rating</div>
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="section-padding" id="about">
-
-        <div class="container">
-
-            <div class="row align-items-center g-5">
-
-                <div class="col-lg-6">
-
-                    <div class="section-subtitle">ABOUT SKILLSWAP</div>
-
-                    <h2 class="section-title">
-                        Knowledge Is Better
-                        <span class="text-blue">When Shared.</span>
-                    </h2>
-
-                    <p class="text-secondary" style="line-height: 2;">
-
-                        SkillSwap is a skill-sharing platform that connects
-                        people who want to learn with people who are ready
-                        to teach.
-
-                        Instead of paying money, users exchange their
-                        knowledge and help each other grow.
-
-                    </p>
-
-                    <a href="<?php echo $isLoggedIn ? 'features.html' : 'register.php'; ?>" class="btn btn-main mt-3">
-                        <?php echo $isLoggedIn ? 'Explore Features →' : 'Join Our Community →'; ?>
+                <div class="hero-actions d-flex align-items-center flex-wrap gap-2">
+                    <a href="<?php echo $mainLink; ?>" class="primary-btn">
+                        <?php echo $mainText; ?>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </a>
 
+                    <a href="about.php" class="secondary-btn">
+                        Discover SkillSwap
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
                 </div>
-
-                <div class="col-lg-6">
-
-                    <div class="feature-card">
-
-                        <h4 class="fw-bold mb-4">Why SkillSwap?</h4>
-
-                        <div class="d-flex gap-3 mb-4">
-
-                            <div class="feature-icon">🤝</div>
-
-                            <div>
-                                <h6 class="fw-bold">Learn Together</h6>
-                                <p>Connect with people who share your interests.</p>
-                            </div>
-
-                        </div>
-
-                        <div class="d-flex gap-3 mb-4">
-
-                            <div class="feature-icon">💎</div>
-
-                            <div>
-                                <h6 class="fw-bold">No Money Needed</h6>
-                                <p>Exchange skills using a credit-based system.</p>
-                            </div>
-
-                        </div>
-
-                        <div class="d-flex gap-3">
-
-                            <div class="feature-icon">🚀</div>
-
-                            <div>
-                                <h6 class="fw-bold">Grow Your Potential</h6>
-                                <p>Develop your abilities and discover new opportunities.</p>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
             </div>
 
+            <div class="col-lg-6">
+                <div class="hero-image-wrap">
+                    <div class="image-border"></div>
+                    <img
+                        src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=90"
+                        class="hero-image"
+                        alt="People collaborating and sharing ideas"
+                    >
+                    <div class="image-overlay"></div>
+
+                    <div class="floating-card">
+                        <strong><i class="fa-solid fa-graduation-cap"></i> Knowledge connects us</strong>
+                        <small>Learn something new. Teach something valuable.</small>
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
+</section>
 
-    </section>
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-6 col-md-3 stat-item">
+                <h3>01</h3>
+                <p>Share Your Skills</p>
+            </div>
+            <div class="col-6 col-md-3 stat-item">
+                <h3>02</h3>
+                <p>Discover New Talents</p>
+            </div>
+            <div class="col-6 col-md-3 stat-item">
+                <h3>03</h3>
+                <p>Connect With People</p>
+            </div>
+            <div class="col-6 col-md-3 stat-item">
+                <h3>∞</h3>
+                <p>Opportunities to Grow</p>
+            </div>
+        </div>
+    </div>
+</section>
 
-    <section class="section-padding" id="features"
-        style="background: #0B1530;">
+<section class="section" id="about">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="about-image-wrap">
+                    <img
+                        src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1100&q=90"
+                        class="about-image"
+                        alt="Students working together"
+                    >
+                    <div class="about-image-overlay"></div>
+                </div>
+            </div>
 
-        <div class="container">
-
-            <div class="text-center mb-5">
-
-                <div class="section-subtitle">OUR FEATURES</div>
+            <div class="col-lg-6">
+                <div class="section-label">ABOUT SKILLSWAP</div>
 
                 <h2 class="section-title">
-                    Everything You Need To
-                    <span class="text-blue">Grow.</span>
+                    A Smarter Way to
+                    <span class="gradient-text">Learn Together.</span>
                 </h2>
 
                 <p class="section-description">
-                    Powerful tools designed to make skill exchange
-                    simple, organized and rewarding.
+                    Everyone knows something that someone else wants to learn.
+                    SkillSwap brings people together to exchange their abilities,
+                    share experiences, and help each other grow.
                 </p>
-
-            </div>
-
-            <div class="row g-4">
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-                        <div class="feature-icon">🎯</div>
-                        <h5>Smart Matching</h5>
-                        <p>Automatically find people whose skills match what you want to learn.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-                        <div class="feature-icon">💎</div>
-                        <h5>Credit System</h5>
-                        <p>Earn credits by teaching others and use them to learn new skills.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-                        <div class="feature-icon">💬</div>
-                        <h5>Live Chat</h5>
-                        <p>Communicate with other members and organize your learning sessions.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-                        <div class="feature-icon">⭐</div>
-                        <h5>Reviews & Ratings</h5>
-                        <p>Build your reputation through feedback and reviews from other users.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-                        <div class="feature-icon">📅</div>
-                        <h5>Smart Calendar</h5>
-                        <p>Schedule lessons and manage your upcoming learning sessions.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="feature-card">
-                        <div class="feature-icon">👤</div>
-                        <h5>Personal Profiles</h5>
-                        <p>Showcase your abilities, experience and the skills you want to develop.</p>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="section-padding" id="how">
-
-        <div class="container">
-
-            <div class="text-center mb-5">
-
-                <div class="section-subtitle">GET STARTED</div>
-
-                <h2 class="section-title">
-                    How Does It <span class="text-blue">Work?</span>
-                </h2>
 
                 <p class="section-description">
-                    Starting your skill-sharing journey takes only four simple steps.
+                    Instead of paying for lessons, you can exchange your knowledge
+                    with another person. You teach what you know and learn what
+                    you have always wanted to discover.
                 </p>
 
+                <div class="about-points">
+                    <div class="about-point">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Exchange skills without spending money</span>
+                    </div>
+                    <div class="about-point">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Connect with people who share your interests</span>
+                    </div>
+                    <div class="about-point">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Develop your abilities through real collaboration</span>
+                    </div>
+                </div>
+
+                <a href="about.php" class="primary-btn mt-3">
+                    Learn More <i class="fa-solid fa-arrow-right"></i>
+                </a>
             </div>
+        </div>
+    </div>
+</section>
 
-            <div class="row g-4">
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="step-card">
-                        <div class="step-number">01</div>
-                        <h5>Create Account</h5>
-                        <p>Sign up and create your personal SkillSwap profile.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="step-card">
-                        <div class="step-number">02</div>
-                        <h5>Add Your Skills</h5>
-                        <p>Select what you can teach and what you want to learn.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="step-card">
-                        <div class="step-number">03</div>
-                        <h5>Find Your Match</h5>
-                        <p>Discover people who are looking for exactly what you offer.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="step-card">
-                        <div class="step-number">04</div>
-                        <h5>Start Learning</h5>
-                        <p>Exchange knowledge, earn credits and grow together.</p>
-                    </div>
-                </div>
-
-            </div>
-
+<section class="section features-section" id="features">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">WHAT WE OFFER</div>
+            <h2 class="section-title">
+                Everything You Need to
+                <span class="gradient-text">Grow.</span>
+            </h2>
+            <p class="section-description mx-auto" style="max-width: 600px;">
+                More than just a platform. A community where knowledge,
+                creativity, and collaboration come together.
+            </p>
         </div>
 
-    </section>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h4>Smart Skill Matching</h4>
+                    <p>
+                        Discover people whose skills match what you want to learn
+                        and find opportunities to exchange knowledge.
+                    </p>
+                </div>
+            </div>
 
-    <section class="pb-5">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h4>Direct Communication</h4>
+                    <p>
+                        Connect with other members, discuss ideas, and organize
+                        your skill exchanges with ease.
+                    </p>
+                </div>
+            </div>
 
-        <div class="container">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <h4>Ratings & Reputation</h4>
+                    <p>
+                        Build trust through feedback and let your learning
+                        experiences speak for themselves.
+                    </p>
+                </div>
+            </div>
 
-            <div class="cta-box">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <h4>Skill-Based Credits</h4>
+                    <p>
+                        Focus on exchanging knowledge and earning opportunities
+                        through your contributions.
+                    </p>
+                </div>
+            </div>
 
-                <div class="section-subtitle">YOUR JOURNEY STARTS HERE</div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <h4>Flexible Scheduling</h4>
+                    <p>
+                        Arrange convenient times for your learning sessions
+                        and make every exchange count.
+                    </p>
+                </div>
+            </div>
 
-                <h2 class="section-title mt-3">
-                    Ready To Exchange
-                    <span class="text-info">Your Skills?</span>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <h4>A Growing Community</h4>
+                    <p>
+                        Meet people with different talents, exchange perspectives,
+                        and become part of a learning community.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="features.php" class="secondary-btn">
+                Explore All Features <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section steps-section" id="how-it-works">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">SIMPLE PROCESS</div>
+            <h2 class="section-title">
+                How <span class="gradient-text">SkillSwap</span> Works
+            </h2>
+            <p class="section-description mx-auto" style="max-width: 560px;">
+                Getting started is simple. Four steps can open the door
+                to a completely new learning experience.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-line"></div>
+                    <div class="step-number">01</div>
+                    <h4>Create Your Account</h4>
+                    <p>Join the community and create your personal profile.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-line"></div>
+                    <div class="step-number">02</div>
+                    <h4>Add Your Skills</h4>
+                    <p>Share what you can teach and what you want to learn.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-line"></div>
+                    <div class="step-number">03</div>
+                    <h4>Find Your Match</h4>
+                    <p>Discover members with skills that complement yours.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <h4>Start Exchanging</h4>
+                    <p>Connect, share knowledge, and grow together.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="howItWorks.html" class="secondary-btn">
+                See How It Works <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-box">
+            <div class="cta-content">
+                <div class="section-label" style="color: #C4CEFF;">YOUR NEXT CHAPTER STARTS HERE</div>
+
+                <h2>
+                    Your Knowledge Can
+                    <br>Open New Doors.
                 </h2>
 
                 <p>
-                    Join a community where everyone has something
-                    valuable to teach and something new to learn.
+                    You have skills worth sharing, and there is always something
+                    new to learn. Join a community where everyone has something
+                    valuable to offer.
                 </p>
 
-                <a href="<?php echo $isLoggedIn ? 'features.html' : 'register.php'; ?>" class="btn btn-main">
-                    <?php echo $isLoggedIn ? 'Explore SkillSwap →' : 'Create Your Free Account →'; ?>
+                <a href="<?php echo $mainLink; ?>" class="cta-btn">
+                    <?php echo $mainText; ?>
+                    <i class="fa-solid fa-arrow-right"></i>
                 </a>
-
             </div>
-
         </div>
+    </div>
+</section>
 
-    </section>
-
-    <footer>
-
-        <div class="container">
-
-            <div class="row align-items-center gy-3">
-
-                <div class="col-md-6">
-
-                    <a class="navbar-brand" href="#">
-                        SKILL<span>SWAP</span>
-                    </a>
-
-                    <p class="mt-2">
-                        Learn. Share. Grow. Together.
-                    </p>
-
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5 footer-column">
+                <div class="footer-brand">
+                    <span class="brand-icon"><i class="fa-solid fa-arrows-rotate"></i></span>SkillSwap
                 </div>
 
-                <div class="col-md-6 text-md-end">
+                <p class="footer-description">
+                    A community built around sharing knowledge, discovering
+                    new abilities, and growing together. Because everyone
+                    has something valuable to teach.
+                </p>
 
-                    <a href="#about">About</a>
-                    <a href="#features">Features</a>
-                    <a href="#how">How It Works</a>
-
-                    <p class="mt-3">
-                        © 2026 SkillSwap. All rights reserved.
-                    </p>
-
+                <div class="social-links mt-4">
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
                 </div>
-
             </div>
 
+            <div class="col-6 col-lg-2 footer-column">
+                <h5 class="footer-heading">Explore</h5>
+                <ul class="footer-links">
+                    <li><a href="main.php">Home</a></li>
+                    <li><a href="about.php">About Us</a></li>
+                    <li><a href="features.php">Features</a></li>
+                    <li><a href="howItWorks.html">How It Works</a></li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-lg-2 footer-column">
+                <h5 class="footer-heading">Account</h5>
+                <ul class="footer-links">
+                    <?php if ($isLoggedIn): ?>
+                        <li><a href="dashboard1.php">My Profile</a></li>
+                        <li><a href="features.php">Explore Skills</a></li>
+                        <li><a href="logout.php">Log Out</a></li>
+                    <?php else: ?>
+                        <li><a href="login.php">Log In</a></li>
+                        <li><a href="register.php">Register</a></li>
+                    <?php endif; ?>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 footer-column">
+                <h5 class="footer-heading">Our Mission</h5>
+                <p class="footer-description">
+                    Making learning accessible through collaboration
+                    and the exchange of skills.
+                </p>
+            </div>
         </div>
 
-    </footer>
+        <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span>© <?php echo date("Y"); ?> SkillSwap. All rights reserved.</span>
+            <span>Built for people who believe in sharing knowledge.</span>
+        </div>
+    </div>
+</footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
