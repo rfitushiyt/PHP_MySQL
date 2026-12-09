@@ -581,7 +581,7 @@ $initial = $isLoggedIn ? strtoupper(mb_substr($username, 0, 1, "UTF-8")) : "";
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="howItWorks.html">How It Works</a>
+                    <a class="nav-link" href="howItWorks.php">How It Works</a>
                 </li>
 
                 <?php if ($isAdmin): ?>
@@ -898,7 +898,7 @@ $initial = $isLoggedIn ? strtoupper(mb_substr($username, 0, 1, "UTF-8")) : "";
                     <li><a href="main.php">Home</a></li>
                     <li><a href="about.php">About Us</a></li>
                     <li><a href="features.php">Features</a></li>
-                    <li><a href="howItWorks.html">How It Works</a></li>
+                    <li><a href="howItWorks.php">How It Works</a></li>
                 </ul>
             </div>
 

@@ -824,7 +824,7 @@ $mainText = $isLoggedIn ? "Explore Skills" : "Get Started";
                     <a class="nav-link" href="features.php">Features</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="howItWorks.html">How It Works</a>
+                    <a class="nav-link" href="howItWorks.php">How It Works</a>
                 </li>
 
                 <?php if ($isLoggedIn): ?>
@@ -1165,7 +1165,7 @@ $mainText = $isLoggedIn ? "Explore Skills" : "Get Started";
         </div>
 
         <div class="text-center mt-4">
-            <a href="howItWorks.html" class="secondary-btn">
+            <a href="howItWorks.php" class="secondary-btn">
                 See How It Works <i class="fa-solid fa-arrow-right"></i>
             </a>
         </div>
@@ -1225,7 +1225,7 @@ $mainText = $isLoggedIn ? "Explore Skills" : "Get Started";
                     <li><a href="main.php">Home</a></li>
                     <li><a href="about.php">About Us</a></li>
                     <li><a href="features.php">Features</a></li>
-                    <li><a href="howItWorks.html">How It Works</a></li>
+                    <li><a href="howItWorks.php">How It Works</a></li>
                 </ul>
             </div>
 

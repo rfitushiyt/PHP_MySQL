@@ -252,6 +252,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$userStmt = $conn->prepare("
+    SELECT skills FROM users
+    WHERE id = :user_id
+    LIMIT 1
+");
+
+$userStmt->execute([':user_id' => $userId]);
+$userData = $userStmt->fetch(PDO::FETCH_ASSOC);
+
+$registrationSkill = trim($userData['skills'] ?? "");
+
 $stmt = $conn->prepare("
     SELECT * FROM user_skills
     WHERE user_id = :user_id
@@ -261,7 +272,17 @@ $stmt = $conn->prepare("
 $stmt->execute([':user_id' => $userId]);
 $skills = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$totalSkills = count($skills);
+$showRegistrationSkill = $registrationSkill !== "";
+
+foreach ($skills as $skill) {
+    if (strcasecmp(trim($skill['skill_name']), $registrationSkill) === 0) {
+        $showRegistrationSkill = false;
+        break;
+    }
+}
+
+$totalSkills = count($skills) + ($showRegistrationSkill ? 1 : 0);
+
 $teachingCount = 0;
 $learningCount = 0;
 
@@ -271,6 +292,10 @@ foreach ($skills as $skill) {
     } else {
         $learningCount++;
     }
+}
+
+if ($showRegistrationSkill) {
+    $teachingCount++;
 }
 
 $editSkill = null;
@@ -850,6 +875,10 @@ $levels = ["Beginner", "Intermediate", "Advanced"];
                     <a class="nav-link" href="features.php">Features</a>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link" href="howItWorks.php">How It Works</a>
+                </li>
+
                 <?php if ($isAdmin): ?>
                     <li class="nav-item">
                         <a class="nav-link" href="dashboard.php">Dashboard</a>
@@ -1189,9 +1218,38 @@ $levels = ["Beginner", "Intermediate", "Advanced"];
                 </span>
             </div>
 
-            <?php if (count($skills) > 0): ?>
+            <?php if (count($skills) > 0 || $showRegistrationSkill): ?>
 
                 <div class="row g-4">
+
+                    <?php if ($showRegistrationSkill): ?>
+
+                        <div class="col-md-6 col-lg-4">
+                            <div class="skill-card">
+
+                                <span class="skill-type teaching">
+                                    REGISTRATION SKILL
+                                </span>
+
+                                <h5><?php echo clean($registrationSkill); ?></h5>
+
+                                <div class="skill-category">
+                                    Primary Skill
+                                </div>
+
+                                <p class="skill-description">
+                                    This is the skill you selected when creating your SkillSwap account.
+                                </p>
+
+                                <div class="skill-level">
+                                    Level:
+                                    <strong>Not specified</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    <?php endif; ?>
 
                     <?php foreach ($skills as $skill): ?>
 

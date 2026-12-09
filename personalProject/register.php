@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "config.php";
@@ -13,48 +14,51 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["submit"])) {
     $confirm_password = $_POST["confirm_password"] ?? "";
 
     if (
-        empty($name) ||
-        empty($username) ||
-        empty($skills) ||
-        empty($password) ||
-        empty($confirm_password)
+        $name === "" ||
+        $username === "" ||
+        $skills === "" ||
+        $password === "" ||
+        $confirm_password === ""
     ) {
         $error = "Please fill in all fields.";
+    } elseif (strlen($skills) > 255) {
+        $error = "Skill must not exceed 255 characters.";
     } elseif ($password !== $confirm_password) {
         $error = "Passwords do not match.";
     } elseif (strlen($password) < 8) {
         $error = "Password must contain at least 8 characters.";
     } else {
+        try {
+            $checkUser = $conn->prepare(
+                "SELECT id FROM users WHERE username = :username LIMIT 1"
+            );
 
-        $sql = "SELECT id FROM users WHERE username = :username LIMIT 1";
-        $checkUser = $conn->prepare($sql);
-        $checkUser->bindParam(":username", $username);
-        $checkUser->execute();
+            $checkUser->execute([
+                ":username" => $username
+            ]);
 
-        if ($checkUser->fetch(PDO::FETCH_ASSOC)) {
+            if ($checkUser->fetch(PDO::FETCH_ASSOC)) {
+                $error = "This username is already taken.";
+            } else {
+                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-            $error = "This username is already taken.";
+                $insertUser = $conn->prepare(
+                    "INSERT INTO users (name, username, skills, password, is_admin)
+                     VALUES (:name, :username, :skills, :password, 0)"
+                );
 
-        } else {
+                $insertUser->execute([
+                    ":name" => $name,
+                    ":username" => $username,
+                    ":skills" => $skills,
+                    ":password" => $hashed_password
+                ]);
 
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-
-            $sql = "INSERT INTO users (name, username, skills, password, is_admin)
-                    VALUES (:name, :username, :skills, :password, 0)";
-
-            $insertUser = $conn->prepare($sql);
-
-            $insertUser->bindParam(":name", $name);
-            $insertUser->bindParam(":username", $username);
-            $insertUser->bindParam(":skills", $skills);
-            $insertUser->bindParam(":password", $hashed_password);
-
-            if ($insertUser->execute()) {
                 header("Location: login.php");
                 exit();
-            } else {
-                $error = "Registration failed. Please try again.";
             }
+        } catch (PDOException $e) {
+            $error = "Registration failed: " . $e->getMessage();
         }
     }
 }
